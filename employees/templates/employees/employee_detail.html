@@ -1,0 +1,132 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ employee.name }} - Employee Profile{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-12 col-md-10 col-lg-8">
+        <!-- Back navigation link -->
+        <div class="mb-3">
+            <a href="{% url 'employee_list' %}" class="text-decoration-none text-slate-500 hover-primary">
+                <i class="bi bi-arrow-left me-1"></i> Back to Employee Directory
+            </a>
+        </div>
+
+        <!-- Profile Card -->
+        <div class="card border-0 shadow-sm rounded-3 overflow-hidden">
+            <!-- Header layout -->
+            <div class="profile-header d-flex flex-column flex-sm-row align-items-center gap-3 text-center text-sm-start">
+                <div class="profile-avatar-placeholder">
+                    {{ employee.name|slice:":1"|upper }}
+                </div>
+                <div>
+                    <h3 class="fw-bold mb-1">{{ employee.name }}</h3>
+                    <p class="mb-2 opacity-75 fs-6">{{ employee.designation }}</p>
+                    
+                    {% if employee.status == 'Active' %}
+                        <span class="badge-status badge-status-active">
+                            <span class="spinner-grow spinner-grow-sm text-success" role="status" style="width: 6px; height: 6px;"></span>
+                            Active Staff
+                        </span>
+                    {% else %}
+                        <span class="badge-status badge-status-inactive">
+                            <span class="spinner-grow spinner-grow-sm text-danger" role="status" style="width: 6px; height: 6px;"></span>
+                            Inactive Staff
+                        </span>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Body Details Grid -->
+            <div class="profile-body">
+                <h5 class="fw-bold border-bottom pb-2 mb-3 text-slate-800">Employment Details</h5>
+                
+                <div class="row g-4 mb-4">
+                    <!-- Column 1 -->
+                    <div class="col-12 col-sm-6">
+                        <div class="mb-3">
+                            <small class="text-muted d-block text-uppercase letter-spacing-0.5 fs-8">Employee ID</small>
+                            <span class="fw-bold text-indigo-600 fs-5">{{ employee.employee_id }}</span>
+                        </div>
+                        <div class="mb-3">
+                            <small class="text-muted d-block text-uppercase letter-spacing-0.5 fs-8">Department</small>
+                            {% if employee.department %}
+                                <span class="badge bg-slate-100 text-slate-700 py-1.5 px-2.5 border border-slate-200 mt-1">{{ employee.department.name }}</span>
+                            {% else %}
+                                <span class="text-muted italic">Unassigned</span>
+                            {% endif %}
+                        </div>
+                        <div class="mb-3">
+                            <small class="text-muted d-block text-uppercase letter-spacing-0.5 fs-8">Salary</small>
+                            <span class="fw-semibold text-slate-800">${{ employee.salary|stringformat:".2f" }} / year</span>
+                        </div>
+                        <div>
+                            <small class="text-muted d-block text-uppercase letter-spacing-0.5 fs-8">Date of Joining</small>
+                            <span class="fw-semibold text-slate-800">{{ employee.joining_date|date:"F d, Y" }}</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Column 2 -->
+                    <div class="col-12 col-sm-6 border-start-sm">
+                        <div class="mb-3">
+                            <small class="text-muted d-block text-uppercase letter-spacing-0.5 fs-8">Email Address</small>
+                            <a href="mailto:{{ employee.email }}" class="text-decoration-none fw-semibold text-indigo-600">
+                                <i class="bi bi-envelope me-1"></i> {{ employee.email }}
+                            </a>
+                        </div>
+                        <div class="mb-3">
+                            <small class="text-muted d-block text-uppercase letter-spacing-0.5 fs-8">Phone Number</small>
+                            <a href="tel:{{ employee.phone }}" class="text-decoration-none fw-semibold text-indigo-600">
+                                <i class="bi bi-telephone me-1"></i> {{ employee.phone }}
+                            </a>
+                        </div>
+                        <div class="mb-3">
+                            <small class="text-muted d-block text-uppercase letter-spacing-0.5 fs-8">Registered Date</small>
+                            <span class="text-slate-600 small">{{ employee.created_at|date:"M d, Y, h:i A" }}</span>
+                        </div>
+                        <div>
+                            <small class="text-muted d-block text-uppercase letter-spacing-0.5 fs-8">Last Updated</small>
+                            <span class="text-slate-600 small">{{ employee.updated_at|date:"M d, Y, h:i A" }}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Action Button Footers -->
+                <div class="d-flex justify-content-end gap-2 border-top pt-3">
+                    <a href="{% url 'employee_update' employee.pk %}" class="btn btn-warning px-4 text-dark fw-medium">
+                        <i class="bi bi-pencil-fill me-1"></i> Edit Profile
+                    </a>
+                    <button type="button" class="btn btn-danger px-4" data-bs-toggle="modal" data-bs-target="#deleteConfirmModal" data-employee-name="{{ employee.name }}" data-action-url="{% url 'employee_delete' employee.pk %}">
+                        <i class="bi bi-trash-fill me-1"></i> Delete Record
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Shared Delete Confirmation Modal for Detail Page -->
+<div class="modal fade" id="deleteConfirmModal" tabindex="-1" aria-labelledby="deleteConfirmModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg">
+            <div class="modal-header bg-danger text-white border-0 py-3">
+                <h5 class="modal-title fw-bold" id="deleteConfirmModalLabel">
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i>Confirm Deletion
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body py-4">
+                <p class="mb-0 text-slate-700 fs-5">Are you sure you want to delete <strong id="modal-employee-name" class="text-danger"></strong>?</p>
+                <p class="text-muted small mt-2 mb-0">This action is permanent and cannot be undone.</p>
+            </div>
+            <div class="modal-footer border-0 bg-light py-2.5">
+                <button type="button" class="btn btn-secondary px-3 py-2" data-bs-dismiss="modal">Cancel</button>
+                <form id="delete-form" method="post" action="">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger px-4 py-2">Delete Record</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

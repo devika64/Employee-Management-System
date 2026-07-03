@@ -1,0 +1,172 @@
+{% extends 'base.html' %}
+
+{% block title %}Search Employees - Employee Management System{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h2 class="fw-bold mb-0">Search Employee Directory</h2>
+        <p class="text-muted mb-0">Filter and search staff members by multiple fields using Django ORM</p>
+    </div>
+</div>
+
+<!-- Search Panel -->
+<div class="search-form-card mb-5">
+    <h5 class="fw-bold text-slate-800 mb-3"><i class="bi bi-search me-2 text-indigo-500"></i>Search Filters</h5>
+    <form method="get" action="{% url 'employee_search' %}" class="row g-3">
+        <!-- Name -->
+        <div class="col-12 col-md-3">
+            <label for="search-name" class="form-label">Employee Name</label>
+            <input type="text" id="search-name" name="name" class="form-control" placeholder="Search by name" value="{{ name }}">
+        </div>
+
+        <!-- Email -->
+        <div class="col-12 col-md-3">
+            <label for="search-email" class="form-label">Email Address</label>
+            <input type="text" id="search-email" name="email" class="form-control" placeholder="Search by email" value="{{ email }}">
+        </div>
+
+        <!-- Department -->
+        <div class="col-12 col-md-3">
+            <label for="search-dept" class="form-label">Department</label>
+            <select id="search-dept" name="department" class="form-select">
+                <option value="">Select Department</option>
+                {% for dept in departments %}
+                    <option value="{{ dept.id }}" {% if selected_dept == dept.id %}selected{% endif %}>{{ dept.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <!-- Designation -->
+        <div class="col-12 col-md-3">
+            <label for="search-desig" class="form-label">Designation</label>
+            <input type="text" id="search-desig" name="designation" class="form-control" placeholder="Search by designation" value="{{ designation }}">
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="col-12 d-flex justify-content-end gap-2 mt-4">
+            {% if searched %}
+                <a href="{% url 'employee_search' %}" class="btn btn-outline-secondary px-4">
+                    <i class="bi bi-x-circle me-1"></i> Reset Filters
+                </a>
+            {% endif %}
+            <button type="submit" class="btn btn-primary px-4">
+                <i class="bi bi-search me-1"></i> Search Employees
+            </button>
+        </div>
+    </form>
+</div>
+
+<!-- Search Results -->
+{% if searched %}
+    <div class="card border-0 shadow-sm rounded-3">
+        <div class="card-header bg-white py-3 border-bottom border-light">
+            <h5 class="fw-bold mb-0 text-slate-800">
+                <i class="bi bi-list-task me-2 text-indigo-500"></i>Search Results ({{ results|length }} found)
+            </h5>
+        </div>
+        <div class="card-body p-0">
+            {% if results %}
+                <div class="table-responsive border-0 shadow-none">
+                    <table class="table align-middle">
+                        <thead>
+                            <tr>
+                                <th>Emp ID</th>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Department</th>
+                                <th>Designation</th>
+                                <th>Status</th>
+                                <th class="text-end">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for employee in results %}
+                                <tr>
+                                    <td class="fw-bold text-slate-600">{{ employee.employee_id }}</td>
+                                    <td>
+                                        <a href="{% url 'employee_detail' employee.pk %}" class="text-decoration-none fw-semibold text-slate-800 hover-primary">
+                                            {{ employee.name }}
+                                        </a>
+                                    </td>
+                                    <td>{{ employee.email }}</td>
+                                    <td>
+                                        {% if employee.department %}
+                                            <span class="badge bg-slate-100 text-slate-700 py-1.5 px-2.5 border border-slate-200">{{ employee.department.name }}</span>
+                                        {% else %}
+                                            <span class="text-muted italic">Unassigned</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ employee.designation }}</td>
+                                    <td>
+                                        {% if employee.status == 'Active' %}
+                                            <span class="badge-status badge-status-active">
+                                                <span class="spinner-grow spinner-grow-sm text-success" role="status" style="width: 6px; height: 6px;"></span>
+                                                Active
+                                            </span>
+                                        {% else %}
+                                            <span class="badge-status badge-status-inactive">
+                                                <span class="spinner-grow spinner-grow-sm text-danger" role="status" style="width: 6px; height: 6px;"></span>
+                                                Inactive
+                                            </span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="text-end">
+                                        <div class="d-inline-flex gap-2">
+                                            <a href="{% url 'employee_detail' employee.pk %}" class="btn btn-outline-primary btn-sm rounded-circle p-1" title="View Profile" style="width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center;">
+                                                <i class="bi bi-eye-fill"></i>
+                                            </a>
+                                            <a href="{% url 'employee_update' employee.pk %}" class="btn btn-outline-warning btn-sm rounded-circle p-1" title="Edit Record" style="width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center;">
+                                                <i class="bi bi-pencil-fill"></i>
+                                            </a>
+                                            <button type="button" class="btn btn-outline-danger btn-sm rounded-circle p-1" title="Delete Record" data-bs-toggle="modal" data-bs-target="#deleteConfirmModal" data-employee-name="{{ employee.name }}" data-action-url="{% url 'employee_delete' employee.pk %}" style="width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center;">
+                                                <i class="bi bi-trash-fill"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="text-center py-5 text-muted">
+                    <i class="bi bi-search-heart fs-1 d-block mb-3 text-slate-300"></i>
+                    No employees matched your search query. Please try different filters.
+                </div>
+            {% endif %}
+        </div>
+    </div>
+{% else %}
+    <div class="card border-0 bg-white shadow-sm p-5 text-center text-muted rounded-3">
+        <i class="bi bi-person-bounding-box fs-1 d-block mb-3 text-slate-300"></i>
+        <h5>Ready to Search</h5>
+        <p class="mb-0">Fill in one or more criteria fields in the search panel above to query the directory.</p>
+    </div>
+{% endif %}
+
+<!-- Single Shared Delete Confirmation Modal for Search Results -->
+<div class="modal fade" id="deleteConfirmModal" tabindex="-1" aria-labelledby="deleteConfirmModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg">
+            <div class="modal-header bg-danger text-white border-0 py-3">
+                <h5 class="modal-title fw-bold" id="deleteConfirmModalLabel">
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i>Confirm Deletion
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body py-4">
+                <p class="mb-0 text-slate-700 fs-5">Are you sure you want to delete <strong id="modal-employee-name" class="text-danger"></strong>?</p>
+                <p class="text-muted small mt-2 mb-0">This action is permanent and cannot be undone.</p>
+            </div>
+            <div class="modal-footer border-0 bg-light py-2.5">
+                <button type="button" class="btn btn-secondary px-3 py-2" data-bs-dismiss="modal">Cancel</button>
+                <form id="delete-form" method="post" action="">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger px-4 py-2">Delete Record</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
